@@ -16,7 +16,7 @@ plugins {
 }
 
 commonConfig {
-    javaVersion = JavaVersion.VERSION_1_9
+    javaVersion = JavaVersion.VERSION_1_8
 }
 
 develocity {

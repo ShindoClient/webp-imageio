@@ -16,7 +16,7 @@
 package com.luciad.imageio.webp;
 
 
-final class WebPDecoderOptions implements Runnable {
+final class WebPDecoderOptions {
 
   long fPointer;
 
@@ -26,13 +26,7 @@ final class WebPDecoderOptions implements Runnable {
       throw new OutOfMemoryError();
     }
 
-    WebPWrapper.cleaner.register(this, this);
-  }
-
-  @Override
-  public void run() {
-    deleteDecoderOptions(fPointer);
-    fPointer = 0L;
+    WebPWrapper.cleaner.register(this, new NativeState(fPointer));
   }
 
   public boolean getBypassFiltering() {
@@ -208,4 +202,21 @@ final class WebPDecoderOptions implements Runnable {
   private static native int getAlphaDitheringStrength(long aPointer);
 
   private static native void setAlphaDitheringStrength(long aPointer, int aAlphaDitheringStrength);
+
+  private static final class NativeState implements Runnable {
+
+    private long pointer;
+
+    NativeState(long pointer) {
+      this.pointer = pointer;
+    }
+
+    @Override
+    public synchronized void run() {
+      if (pointer != 0L) {
+        deleteDecoderOptions(pointer);
+        pointer = 0L;
+      }
+    }
+  }
 }
